@@ -1,0 +1,96 @@
+import os
+from pathlib import Path
+
+from google.adk.agents import Agent
+from google.adk.apps import App
+from google.adk.integrations.agent_registry import AgentRegistry
+from google.adk.models import Gemini
+from google.adk.tools import FunctionTool
+from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
+from google.genai import types
+
+from app.mcp_servers import MCP_SERVERS
+from app.runbooks import fetch_runbook, list_runbooks
+
+_APP_DIR = Path(__file__).parent
+INSTRUCTION = (_APP_DIR / "instruction.md").read_text(encoding="utf-8")
+
+
+def _header_provider(env_var: str):
+    """Authorization header for an MCP server, resolved at call time."""
+
+    def headers(_ctx) -> dict[str, str]:
+        return {"Authorization": os.environ[env_var]}
+
+    return headers
+
+
+def _mcp_toolset(name: str, server: dict) -> McpToolset:
+    """One toolset per declared server, from the catalog when we have an entry."""
+    headers = _header_provider(server["auth_env_var"])
+    registry_name = os.environ.get(server["registry_env_var"])
+    if registry_name:
+        registry = AgentRegistry(
+            project_id=os.environ["GOOGLE_CLOUD_PROJECT"],
+            location="global",
+            header_provider=headers,
+        )
+        toolset = registry.get_mcp_toolset(registry_name)
+        toolset.tool_filter = server["tools"]
+    else:
+        toolset = McpToolset(
+            connection_params=StreamableHTTPConnectionParams(url=server["url"]),
+            header_provider=headers,
+            tool_filter=server["tools"],
+        )
+    # Registry toolsets prefix tool names with the catalog display name. Pin
+    # the prefix to our own key so the instruction never depends on it.
+    toolset.tool_name_prefix = name
+    return toolset
+
+
+def cap_tool_calls(max_calls: int):
+    """before_tool_callback: bound the number of tool calls in one turn."""
+
+    def _callback(tool, args, tool_context):
+        del tool, args
+        count = tool_context.state.get("temp:tool_calls", 0) + 1
+        tool_context.state["temp:tool_calls"] = count
+        if count > max_calls:
+            return {
+                "error": f"tool call budget exhausted ({max_calls} calls this turn)",
+                "hint": "Stop calling tools. Report what you found and what failed, "
+                "and ask the user how to proceed.",
+            }
+        return None
+
+    return _callback
+
+
+def tool_error_to_response(*, tool, args, tool_context, error):
+    """Last-resort net: turn any tool-dispatch error into a normal error turn."""
+    del args, tool_context
+    return {
+        "error": f"{getattr(tool, 'name', '?')}: {error}",
+        "hint": "Fix the call (exact tool name, valid arguments) and retry, "
+        "or continue without this tool.",
+    }
+
+
+root_agent = Agent(
+    name="postmortem_scribe",
+    model=Gemini(
+        model="gemini-3.5-flash",
+        retry_options=types.HttpRetryOptions(attempts=3),
+    ),
+    instruction=INSTRUCTION,
+    tools=[
+        *(_mcp_toolset(name, server) for name, server in MCP_SERVERS.items()),
+        FunctionTool(fetch_runbook),
+        FunctionTool(list_runbooks),
+    ],
+    before_tool_callback=cap_tool_calls(max_calls=20),
+    on_tool_error_callback=tool_error_to_response,
+)
+
+app = App(root_agent=root_agent, name="app")
