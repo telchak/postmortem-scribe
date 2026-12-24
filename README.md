@@ -4,28 +4,30 @@ The example agent of the series [**Gemini Agent Platform in production**](https:
 
 Each article builds on the previous one, and each **tag** of this repository is the project exactly as it stands at the end of an article, so you can start from any article without redoing the earlier ones.
 
-> This is the project at the end of part 1 (tag `part-1`).
+> This is the project at the end of part 2 (tag `part-2`).
 
 ## Where to start
 
 | Part | Article | Start from | Result |
 |---|---|---|---|
 | 1 | [Build Your First Agent with ADK and agents-cli](https://medium.com/@scanachib/build-your-first-agent-with-adk-and-agents-cli-7461f4fd9e04) ([FR](https://medium.com/@scanachib/cr%C3%A9ez-votre-premier-agent-avec-adk-et-agents-cli-2572cc3c476e)) | an empty directory | [`part-1`](https://github.com/telchak/postmortem-scribe/tree/part-1) |
+| 2 | [Give Your Agent Tools: MCP Servers and Function Tools in ADK](https://medium.com/@scanachib/give-your-agent-tools-mcp-servers-and-function-tools-in-adk-37b049f19f6a) ([FR](https://medium.com/@scanachib/donnez-des-outils-%C3%A0-votre-agent-serveurs-mcp-et-outils-dans-adk-85339f425b08)) | `part-1` | [`part-2`](https://github.com/telchak/postmortem-scribe/tree/part-2) |
 
 More parts are on the way.
 
 ## What each tag adds
 
 - `part-1`: the agent scaffolded with agents-cli 1.19.0, its instruction in `app/instruction.md`, and the model pinned to `gemini-4-hydrogen` with thinking level `MEDIUM`.
+- `part-2`: the Atlassian MCP toolset, the runbook tools and their tests.
 
 ## Get a tag
 
 ```bash
-git clone --branch part-1 https://github.com/telchak/postmortem-scribe.git
+git clone --branch part-2 https://github.com/telchak/postmortem-scribe.git
 cd postmortem-scribe
 ```
 
-No git? Every tag has a zip, for example [part-1](https://github.com/telchak/postmortem-scribe/archive/refs/tags/part-1.zip).
+No git? Every tag has a zip, for example [part-2](https://github.com/telchak/postmortem-scribe/archive/refs/tags/part-2.zip). To see exactly what an article changes, compare two tags: `git diff part-1 part-2`.
 
 ## Run it
 
