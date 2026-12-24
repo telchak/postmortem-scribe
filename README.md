@@ -4,7 +4,7 @@ The example agent of the series [**Gemini Agent Platform in production**](https:
 
 Each article builds on the previous one, and each **tag** of this repository is the project exactly as it stands at the end of an article, so you can start from any article without redoing the earlier ones.
 
-> This is the project at the end of part 3 (tag `part-3`).
+> This is the project at the end of part 4 (tag `part-4`).
 
 ## Where to start
 
@@ -13,6 +13,7 @@ Each article builds on the previous one, and each **tag** of this repository is 
 | 1 | [Build Your First Agent with ADK and agents-cli](https://medium.com/@scanachib/build-your-first-agent-with-adk-and-agents-cli-7461f4fd9e04) ([FR](https://medium.com/@scanachib/cr%C3%A9ez-votre-premier-agent-avec-adk-et-agents-cli-2572cc3c476e)) | an empty directory | [`part-1`](https://github.com/telchak/postmortem-scribe/tree/part-1) |
 | 2 | [Give Your Agent Tools: MCP Servers and Function Tools in ADK](https://medium.com/@scanachib/give-your-agent-tools-mcp-servers-and-function-tools-in-adk-37b049f19f6a) ([FR](https://medium.com/@scanachib/donnez-des-outils-%C3%A0-votre-agent-serveurs-mcp-et-outils-dans-adk-85339f425b08)) | `part-1` | [`part-2`](https://github.com/telchak/postmortem-scribe/tree/part-2) |
 | 3 | [Deploy Your First Agent on Vertex AI Agent Runtime](https://medium.com/@scanachib/deploy-your-first-agent-on-vertex-ai-agent-runtime-14d97cd48035) ([FR](https://medium.com/@scanachib/d%C3%A9ployez-votre-premier-agent-sur-vertex-ai-agent-runtime-e9faaff28d12)) | `part-2` | [`part-3`](https://github.com/telchak/postmortem-scribe/tree/part-3) |
+| 4 | [OpenTelemetry Observability of ADK Agents](https://medium.com/@scanachib/opentelemetry-observability-of-adk-agents-b957342380bb) ([FR](https://medium.com/@scanachib/observabilit%C3%A9-opentelemetry-des-agents-adk-6db8c4966ff2)) | `part-3` | [`part-4`](https://github.com/telchak/postmortem-scribe/tree/part-4) |
 
 More parts are on the way.
 
@@ -21,15 +22,16 @@ More parts are on the way.
 - `part-1`: the agent scaffolded with agents-cli 1.19.0, its instruction in `app/instruction.md`, and the model pinned to `gemini-4-hydrogen` with thinking level `MEDIUM`.
 - `part-2`: the Atlassian MCP toolset, the runbook tools and their tests.
 - `part-3`: the Agent Runtime deployment layer (adapter, optional Terraform stack) and a test that pins ADK's per-event-loop Gemini client.
+- `part-4`: OpenTelemetry export (`app/telemetry.py`) and a replay script.
 
 ## Get a tag
 
 ```bash
-git clone --branch part-3 https://github.com/telchak/postmortem-scribe.git
+git clone --branch part-4 https://github.com/telchak/postmortem-scribe.git
 cd postmortem-scribe
 ```
 
-No git? Every tag has a zip, for example [part-3](https://github.com/telchak/postmortem-scribe/archive/refs/tags/part-3.zip). To see exactly what an article changes, compare two tags: `git diff part-2 part-3`.
+No git? Every tag has a zip, for example [part-4](https://github.com/telchak/postmortem-scribe/archive/refs/tags/part-4.zip). To see exactly what an article changes, compare two tags: `git diff part-3 part-4`.
 
 ## Run it
 

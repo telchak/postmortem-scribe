@@ -11,6 +11,11 @@ from google.genai import types
 
 from app.mcp_servers import MCP_SERVERS
 from app.runbooks import fetch_runbook, list_runbooks
+from app.telemetry import setup_telemetry
+
+# Before the first model call: this module is imported once when the container
+# starts, which is exactly when the tracer provider has to exist.
+setup_telemetry(agent_name="postmortem-scribe")
 
 _APP_DIR = Path(__file__).parent
 INSTRUCTION = (_APP_DIR / "instruction.md").read_text(encoding="utf-8")
