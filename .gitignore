@@ -219,3 +219,6 @@ credentials*.json
 
 # Files `scaffold enhance` moved aside from a repo it adopted.
 /.agents-cli-original/
+
+# Written by `agents-cli deploy`: names your project and your engine
+deployment_metadata.json
