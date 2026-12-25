@@ -4,7 +4,7 @@ The example agent of the series [**Gemini Agent Platform in production**](https:
 
 Each article builds on the previous one, and each **tag** of this repository is the project exactly as it stands at the end of an article, so you can start from any article without redoing the earlier ones.
 
-> This is the starting point of part 5, *Secrets Management for ADK Agents* (tag `part-5-start`). You can follow that article without having read the others.
+> This is the project at the end of part 5, *Secrets Management for ADK Agents* (tag `part-5`). To follow that article step by step, start from the tag `part-5-start`.
 
 ## Where to start
 
@@ -25,15 +25,16 @@ More parts are on the way.
 - `part-3`: the Agent Runtime deployment layer (adapter, optional Terraform stack) and a test that pins ADK's per-event-loop Gemini client.
 - `part-4`: OpenTelemetry export (`app/telemetry.py`) and a replay script.
 - `part-5-start`: every credential now goes through one function, `get_secret()` in `app/secret_store.py`. Here it reads `.env`; part 5 changes where it reads.
+- `part-5`: `get_secret()` reads Google Cloud Secret Manager, or HashiCorp Vault when `VAULT_ADDR` is set, and keeps each value for five minutes. `deployment/vault/` sets up Vault for several agents with Terraform.
 
 ## Get a tag
 
 ```bash
-git clone --branch part-5-start https://github.com/telchak/postmortem-scribe.git
+git clone --branch part-5 https://github.com/telchak/postmortem-scribe.git
 cd postmortem-scribe
 ```
 
-No git? Every tag has a zip, for example [part-5-start](https://github.com/telchak/postmortem-scribe/archive/refs/tags/part-5-start.zip). To see exactly what an article changes, compare two tags: `git diff part-5-start part-5`.
+No git? Every tag has a zip, for example [part-5](https://github.com/telchak/postmortem-scribe/archive/refs/tags/part-5.zip). To see exactly what an article changes, compare two tags: `git diff part-5-start part-5`.
 
 ## Run it
 
