@@ -23,10 +23,10 @@ def test_allowlist_has_exactly_one_write_verb_and_no_generic_pathway():
 
 
 def test_header_is_read_at_call_time(monkeypatch):
-    headers = agent._header_provider("ATLASSIAN_MCP_AUTH")
-    monkeypatch.setenv("ATLASSIAN_MCP_AUTH", "Basic first")
+    values = iter(["Basic first", "Basic rotated"])
+    monkeypatch.setattr(agent, "get_secret", lambda name: next(values))
+    headers = agent._header_provider("atlassian-mcp-auth")
     assert headers(None) == {"Authorization": "Basic first"}
-    monkeypatch.setenv("ATLASSIAN_MCP_AUTH", "Basic rotated")
     assert headers(None) == {"Authorization": "Basic rotated"}
 
 

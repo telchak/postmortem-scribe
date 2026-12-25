@@ -2,9 +2,10 @@
 
 One entry per server. `registry_env_var` names the environment variable that
 holds the server's Agent Registry resource name; when it is set, the endpoint
-comes from the catalog, otherwise from `url`. The credential is the complete
-Authorization header value, so the same wiring works for Basic, Bearer, or
-whatever a server expects.
+comes from the catalog, otherwise from `url`. `auth_secret` names the
+credential to send, which app/secret_store.py turns into a value: the complete
+Authorization header, so the same wiring works for Basic, Bearer, or whatever a
+server expects.
 """
 
 from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
@@ -17,7 +18,7 @@ MCP_SERVERS = {
     "atlassian": {
         "url": "https://mcp.atlassian.com/v2/mcp",
         "registry_env_var": "ATLASSIAN_MCP_SERVER",
-        "auth_env_var": "ATLASSIAN_MCP_AUTH",
+        "auth_secret": "atlassian-mcp-auth",
         "tools": [
             "getAccessibleAtlassianResources",  # the site's cloudId (read:me + read:account)
             "searchConfluence",  # CQL search
