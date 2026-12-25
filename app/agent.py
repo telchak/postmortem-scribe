@@ -11,6 +11,7 @@ from google.genai import types
 
 from app.mcp_servers import MCP_SERVERS
 from app.runbooks import fetch_runbook, list_runbooks
+from app.secret_store import get_secret
 from app.telemetry import setup_telemetry
 
 # Before the first model call: this module is imported once when the container
@@ -21,11 +22,11 @@ _APP_DIR = Path(__file__).parent
 INSTRUCTION = (_APP_DIR / "instruction.md").read_text(encoding="utf-8")
 
 
-def _header_provider(env_var: str):
-    """Authorization header for an MCP server, resolved at call time."""
+def _header_provider(secret: str):
+    """Authorization header for an MCP server, read each time ADK connects to it."""
 
     def headers(_ctx) -> dict[str, str]:
-        return {"Authorization": os.environ[env_var]}
+        return {"Authorization": get_secret(secret)}
 
     return headers
 
@@ -35,7 +36,7 @@ def _mcp_toolset(name: str, server: dict) -> McpToolset:
 
     No registry entry declared, or its variable unset: fall back to the URL.
     """
-    headers = _header_provider(server["auth_env_var"])
+    headers = _header_provider(server["auth_secret"])
     registry_name = os.environ.get(server.get("registry_env_var", ""), "")
     if registry_name:
         registry = AgentRegistry(
