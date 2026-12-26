@@ -11,6 +11,11 @@ from google.genai import types
 
 from app.mcp_servers import MCP_SERVERS
 from app.runbooks import fetch_runbook, list_runbooks
+from app.telemetry import setup_telemetry
+
+# Before the first model call: this module is imported once when the container
+# starts, which is exactly when the tracer provider has to exist.
+setup_telemetry(agent_name="postmortem-scribe")
 
 _APP_DIR = Path(__file__).parent
 INSTRUCTION = (_APP_DIR / "instruction.md").read_text(encoding="utf-8")
@@ -26,9 +31,12 @@ def _header_provider(env_var: str):
 
 
 def _mcp_toolset(name: str, server: dict) -> McpToolset:
-    """One toolset per declared server, from the catalog when we have an entry."""
+    """One toolset per declared server, from the catalog when we have an entry.
+
+    No registry entry declared, or its variable unset: fall back to the URL.
+    """
     headers = _header_provider(server["auth_env_var"])
-    registry_name = os.environ.get(server["registry_env_var"])
+    registry_name = os.environ.get(server.get("registry_env_var", ""), "")
     if registry_name:
         registry = AgentRegistry(
             project_id=os.environ["GOOGLE_CLOUD_PROJECT"],
@@ -80,8 +88,11 @@ def tool_error_to_response(*, tool, args, tool_context, error):
 root_agent = Agent(
     name="postmortem_scribe",
     model=Gemini(
-        model="gemini-3.5-flash",
+        model="gemini-4-hydrogen",
         retry_options=types.HttpRetryOptions(attempts=3),
+    ),
+    generate_content_config=types.GenerateContentConfig(
+        thinking_config=types.ThinkingConfig(thinking_level="MEDIUM"),
     ),
     instruction=INSTRUCTION,
     tools=[

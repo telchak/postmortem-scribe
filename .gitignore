@@ -133,6 +133,9 @@ dmypy.json
 # ty (Astral's type checker)
 .ty/
 
+# ruff ignores its cache for git, but .gcloudignore includes only this file.
+.ruff_cache/
+
 # Pyre type checker
 .pyre/
 
@@ -203,6 +206,8 @@ my_env.tfvars
 .saved_chats
 .env
 .google-agents-cli/
+/artifacts/
+deployment_metadata.json.lock
 
 # A2A Inspector
 tools/a2a-inspector/
@@ -211,3 +216,9 @@ tools/a2a-inspector/
 *.pem
 *-key.json
 credentials*.json
+
+# Files `scaffold enhance` moved aside from a repo it adopted.
+/.agents-cli-original/
+
+# Written by `agents-cli deploy`: names your project and your engine
+deployment_metadata.json

@@ -2,6 +2,10 @@
 
 This directory contains evaluation datasets for testing agent behavior.
 
+`basic-dataset.json` tests the sample weather agent the project was created with.
+When you replace that agent, replace these cases with prompts your agent should
+handle; otherwise `agents-cli eval run` grades it on weather questions.
+
 ## Running Evaluations
 
 ### Default Dataset
@@ -35,7 +39,7 @@ agents-cli eval generate --url https://my-agent.run.app --app-name app
 
 ## Dataset Format
 
-Each dataset file follows the Gemini Enterprise Agent Platform Evaluation
+Each dataset file follows the Gemini platform evaluation
 dataset format. An eval case may use **either** of two shapes — both are
 valid input to `agents-cli eval generate`:
 

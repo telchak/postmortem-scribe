@@ -22,4 +22,4 @@ def test_server_exposes_every_allowlisted_tool(name):
         pytest.skip(f"{server['auth_env_var']} not set")
     discovered = asyncio.run(discover_tools(name, authorization))
     missing = set(server["tools"]) - discovered
-    assert not missing, f"degraded session? {name} is missing {sorted(missing)}"
+    assert not missing, f"{name} is missing {sorted(missing)}: allowlist out of date?"

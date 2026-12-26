@@ -25,7 +25,7 @@ def _client() -> genai.Client:
     """
     client = getattr(_local, "client", None)
     if client is None:
-        # AI Studio (GEMINI_API_KEY) or Agent Platform (ADC).
+        # AI Studio (GEMINI_API_KEY) or Gemini platform (ADC).
         client = _local.client = genai.Client()
     return client
 
@@ -51,10 +51,9 @@ def evaluate(instance):
     prompt += f"Full Agent Trace: {instance.get('agent_data', '')}\n"
 
     response = _client().models.generate_content(
-        model="gemini-3.7-flash",
+        model="gemini-4-hydrogen",
         contents=prompt,
         config=types.GenerateContentConfig(
-            temperature=0,  # deterministic grading
             response_mime_type="application/json",
             response_schema=_Verdict,  # guaranteed schema-valid JSON
         ),

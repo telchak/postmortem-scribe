@@ -7,15 +7,19 @@ authors = [
 ]
 
 
+
 dependencies = [
-    "google-adk[agent-identity,gcp,mcp,otel-gcp]>=2.6.0,<3.0.0",
+    "google-adk[agent-identity,bigquery-analytics,gcp,mcp,otel-gcp]>=2.14.1,<3.0.0",
     "opentelemetry-resourcedetector-gcp<=1.12.0a0",
-    "gcsfs>=2024.11.0",
+    "gcsfs>=2026.10.0",
     "a2a-sdk[http-server]>=1.0,<2",
     "aiohttp>=3.13.4",
     "google-cloud-logging>=3.12.0,<4.0.0",
     "requests>=2.34.2",
-    "python-dotenv>=1.2.3",
+    "python-dotenv>=1.2.4",
+    "google-cloud-agentplatform[agent-engines]>=2.2.0,<3.0.0",
+    "google-cloud-aiplatform[evaluation]>=2.2.0,<3.0.0",
+    "protobuf>=6.31.1,<7.0.0",
 ]
 requires-python = ">=3.11,<3.14"
 
@@ -29,8 +33,8 @@ dev = [
 
 [project.optional-dependencies]
 eval = [
-    "google-adk[eval]>=2.6.0,<3.0.0",
-    "google-cloud-aiplatform[evaluation]>=1.156.0,<2.0.0"
+    "google-adk[eval]>=2.14.1,<3.0.0",
+    "google-cloud-aiplatform[evaluation]>=2.2.0,<3.0.0"
 ]
 lint = [
     "ruff>=0.4.6,<1.0.0",
@@ -70,11 +74,11 @@ exclude = [".venv/**"]
 
 [tool.ty.rules]
 # Ignore common issues with third-party libraries and dynamic code patterns
-unresolved-import = "ignore"
-unresolved-attribute = "ignore"
+import-not-found = "ignore"
+missing-attribute = "ignore"
 invalid-argument-type = "ignore"
 invalid-assignment = "ignore"
-invalid-return-type = "ignore"
+invalid-explicit-return = "ignore"
 possibly-missing-attribute = "ignore"
 not-subscriptable = "ignore"
 deprecated = "ignore"
@@ -92,11 +96,10 @@ build-backend = "hatchling.build"
 [tool.pytest.ini_options]
 pythonpath = "."
 asyncio_default_fixture_loop_scope = "session"
-# ADK's own notices, not about this project: an experimental-feature flag and a
-# deprecation inside the framework.
+# Not about this project: a2a-sdk, which ADK's Agent Registry client imports,
+# deprecating its legacy tracing.
 filterwarnings = [
-    "ignore:.*EXPERIMENTAL.*:UserWarning",
-    "ignore:BaseAgentConfig is deprecated.*:DeprecationWarning",
+    "ignore:Legacy A2A tracing is deprecated.*:DeprecationWarning",
 ]
 
 [tool.hatch.build.targets.wheel]

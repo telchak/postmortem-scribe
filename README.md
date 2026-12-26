@@ -1,105 +1,54 @@
 # postmortem-scribe
 
-Simple ReAct agent
-Agent generated with `agents-cli` version `1.6.1`
+The example agent of the series [**Gemini Agent Platform in production**](https://medium.com/@scanachib): an [ADK](https://adk.dev/) agent that reads incident notes from Confluence through Atlassian's MCP server, fetches runbooks, and drafts postmortems.
 
-## Project Structure
+Each article builds on the previous one, and each **tag** of this repository is the project exactly as it stands at the end of an article, so you can start from any article without redoing the earlier ones.
 
-```
-postmortem-scribe/
-├── app/         # Core agent code
-│   ├── agent.py               # Main agent logic
-│   ├── fast_api_app.py        # FastAPI Backend server
-│   └── app_utils/             # App utilities and helpers
-├── tests/                     # Unit, integration, and load tests
-├── GEMINI.md                  # AI-assisted development guide
-└── pyproject.toml             # Project dependencies
-```
+> This is the project at the end of part 4 (tag `part-4`).
 
-> 💡 **Tip:** Use [Antigravity CLI](https://antigravity.google/) for AI-assisted development - project context is pre-configured in `GEMINI.md`.
+## Where to start
 
-## Requirements
+| Part | Article | Start from | Result |
+|---|---|---|---|
+| 1 | [Build Your First Agent with ADK and agents-cli](https://medium.com/@scanachib/build-your-first-agent-with-adk-and-agents-cli-7461f4fd9e04) ([FR](https://medium.com/@scanachib/cr%C3%A9ez-votre-premier-agent-avec-adk-et-agents-cli-2572cc3c476e)) | an empty directory | [`part-1`](https://github.com/telchak/postmortem-scribe/tree/part-1) |
+| 2 | [Give Your Agent Tools: MCP Servers and Function Tools in ADK](https://medium.com/@scanachib/give-your-agent-tools-mcp-servers-and-function-tools-in-adk-37b049f19f6a) ([FR](https://medium.com/@scanachib/donnez-des-outils-%C3%A0-votre-agent-serveurs-mcp-et-outils-dans-adk-85339f425b08)) | `part-1` | [`part-2`](https://github.com/telchak/postmortem-scribe/tree/part-2) |
+| 3 | [Deploy Your First Agent on Vertex AI Agent Runtime](https://medium.com/@scanachib/deploy-your-first-agent-on-vertex-ai-agent-runtime-14d97cd48035) ([FR](https://medium.com/@scanachib/d%C3%A9ployez-votre-premier-agent-sur-vertex-ai-agent-runtime-e9faaff28d12)) | `part-2` | [`part-3`](https://github.com/telchak/postmortem-scribe/tree/part-3) |
+| 4 | [OpenTelemetry Observability of ADK Agents](https://medium.com/@scanachib/opentelemetry-observability-of-adk-agents-b957342380bb) ([FR](https://medium.com/@scanachib/observabilit%C3%A9-opentelemetry-des-agents-adk-6db8c4966ff2)) | `part-3` | [`part-4`](https://github.com/telchak/postmortem-scribe/tree/part-4) |
 
-Before you begin, ensure you have:
-- **uv**: Python package manager (used for all dependency management in this project) - [Install](https://docs.astral.sh/uv/getting-started/installation/) ([add packages](https://docs.astral.sh/uv/concepts/dependencies/) with `uv add <package>`)
-- **agents-cli**: Agents CLI - Install with `uv tool install google-agents-cli`
-- **Google Cloud SDK**: For GCP services - [Install](https://cloud.google.com/sdk/docs/install)
+More parts are on the way.
 
+## What each tag adds
 
-## Quick Start
+- `part-1`: the agent scaffolded with agents-cli 1.19.0, its instruction in `app/instruction.md`, and the model pinned to `gemini-4-hydrogen` with thinking level `MEDIUM`.
+- `part-2`: the Atlassian MCP toolset, the runbook tools and their tests.
+- `part-3`: the Agent Runtime deployment layer (adapter, optional Terraform stack) and a test that pins ADK's per-event-loop Gemini client.
+- `part-4`: OpenTelemetry export (`app/telemetry.py`) and a replay script.
 
-Install `agents-cli` and its skills if not already installed:
+## Get a tag
 
 ```bash
-uvx google-agents-cli setup
+git clone --branch part-4 https://github.com/telchak/postmortem-scribe.git
+cd postmortem-scribe
 ```
 
-Install required packages:
+No git? Every tag has a zip, for example [part-4](https://github.com/telchak/postmortem-scribe/archive/refs/tags/part-4.zip). To see exactly what an article changes, compare two tags: `git diff part-3 part-4`.
+
+## Run it
+
+You need [uv](https://docs.astral.sh/uv/), [agents-cli](https://google.github.io/agents-cli/) (`uv tool install google-agents-cli`), the [Google Cloud SDK](https://cloud.google.com/sdk/docs/install), and a Google Cloud project with the Vertex AI API enabled.
 
 ```bash
-agents-cli install
+uv sync
+uv run pytest tests/unit                  # needs no credentials and makes no calls to Google
+cp .env.example .env                      # then fill in the values the article asks for
+gcloud auth application-default login
+agents-cli playground                     # chat with the agent locally
 ```
 
-Copy the .env.example file and fill it with your variables
+The integration tests and the deployment need cloud access, as the articles explain.
 
-```bash
-cp .env.example .env
-```
+## What is not in this repository
 
-Authenticate to Google with ADC
+Your credentials and your cloud. `.env` and `deployment_metadata.json` are git-ignored, and the articles show how to create the rest: the project, the service account, the secrets and the engine.
 
-```bash
-gcloud auth login --update-adc
-```
-
-
-Test the agent with a local web server:
-
-```bash
-agents-cli playground
-```
-
-You can also use features from the [ADK](https://adk.dev/) CLI with `uv run adk`.
-
-## Commands
-
-| Command              | Description                                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------------- |
-| `agents-cli install` | Install dependencies using uv                                                         |
-| `agents-cli playground` | Launch local development environment                                                  |
-| `agents-cli lint`    | Run code quality checks                                                               |
-| `agents-cli eval`    | Evaluate agent behavior (generate, grade, analyze, and more — see `agents-cli eval --help`) |
-| `uv run pytest tests/unit tests/integration` | Run unit and integration tests                                                        || [A2A Inspector](https://github.com/a2aproject/a2a-inspector) | Launch A2A Protocol Inspector                                                        |
-
-## 🛠️ Project Management
-
-| Command | What It Does |
-|---------|--------------|
-| `agents-cli scaffold enhance` | Add CI/CD pipelines and Terraform infrastructure |
-| `agents-cli infra cicd` | One-command setup of entire CI/CD pipeline + infrastructure |
-| `agents-cli scaffold upgrade` | Auto-upgrade to latest version while preserving customizations |
-
----
-
-## Development
-
-Edit your agent logic in `app/agent.py` and test with `agents-cli playground` - it auto-reloads on save.
-
-## Deployment
-
-```bash
-gcloud config set project <your-project-id>
-agents-cli deploy
-```
-
-To add CI/CD and Terraform, run `agents-cli scaffold enhance`.
-To set up your production infrastructure, run `agents-cli infra cicd`.
-
-## Observability
-
-Built-in telemetry exports to Cloud Trace, BigQuery, and Cloud Logging.
-
-## A2A Inspector
-
-This agent supports the [A2A Protocol](https://a2a-protocol.org/). Use the [A2A Inspector](https://github.com/a2aproject/a2a-inspector) to test interoperability.
-See the [A2A Inspector docs](https://github.com/a2aproject/a2a-inspector) for details.
+Dependencies are pinned in `uv.lock` (agents-cli 1.19.0 scaffold, ADK 2.17.1 at this tag).
