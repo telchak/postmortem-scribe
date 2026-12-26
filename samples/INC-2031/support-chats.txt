@@ -1,0 +1,9 @@
+Customer support, 14 September 2026, from 09:17 to 09:50 UTC
+11 chats about the checkout. Extracts:
+
+  "I press Place order and nothing happens."
+  "I got an error message. Have I been charged or not?"
+  "It worked the third time."
+
+Checked with the payments team: nobody was charged for an order that failed.
+Number of orders that failed: see the incidents database.

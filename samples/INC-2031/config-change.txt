@@ -1,0 +1,10 @@
+Change:   cfg-4812 (replaces cfg-4790)
+Service:  checkout-api
+Applied:  14 September 2026, 08:58 UTC
+Reason:   use the same settings in production as in staging
+
+  db.pool.max_size      40   -> 20
+  db.pool.timeout_ms    5000 -> 3000
+
+Review:   approved by one reviewer, who did not know that the production value
+          was higher on purpose.

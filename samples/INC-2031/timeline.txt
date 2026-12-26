@@ -1,0 +1,19 @@
+INC-2031, slow checkout, 14 September 2026
+Notes written by the on-call team during the incident. All times are in UTC.
+
+08:58  Configuration change cfg-4812 is applied to checkout-api.
+09:12  Placing an order starts to take longer than usual.
+09:15  The alert "checkout-api p99 latency > 2s for 5m" fires.
+09:16  The on-call engineer acknowledges it.
+09:19  On-call opens the checkout-latency runbook. Its first step, "What
+       changed?", points at cfg-4812. The pool of database connections is
+       full: 20 out of 20.
+09:24  The database itself is healthy, and so is the payment provider.
+09:26  Decision: go back to the previous configuration, cfg-4790.
+09:29  The rollback starts, following the config-rollback runbook.
+09:33  Worst moment: placing an order takes 9 seconds, and some customers get
+       an error. The option that turns customers away quickly when the checkout
+       is overloaded was not switched on.
+09:41  All the servers are back on cfg-4790.
+09:44  Response times are back to normal.
+09:47  The incident is closed.
