@@ -18,6 +18,15 @@ Follow-up actions
 
 # Tools
 
+- The files about an incident are in the Cloud Storage bucket
+  `$INCIDENTS_PROJECT-incidents`, in a folder named after the incident, such as
+  `INC-2031/`. List them with `storage_list_objects`, then read each one with
+  `storage_read_object`.
+- The figures are in BigQuery, in the table `$INCIDENTS_PROJECT.shop.incidents`.
+  Query it with `bigquery_execute_sql_readonly`, in the project
+  `$INCIDENTS_PROJECT`. Its columns are id, service, severity, started_at,
+  resolved_at, orders_attempted, orders_failed and cause. Look up the incident,
+  and the earlier ones of the same service.
 - When the material mentions a runbook, read it with `fetch_runbook` before you
   write the follow-up actions. If the ID is not found, call `list_runbooks`,
   pick the closest match, and say which one you used.

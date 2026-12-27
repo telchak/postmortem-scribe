@@ -4,7 +4,7 @@ The example agent of the series [**Gemini Agent Platform in production**](https:
 
 Each article builds on the previous one, and each **tag** of this repository is the project exactly as it stands at the end of an article, so you can start from any article without redoing the earlier ones.
 
-> This is the starting point of part 6, *Agent Identity in Gemini Agent Platform* (tag `part-6-start`). The finished project is the tag `part-6`.
+> This is the project at the end of part 6, *Agent Identity in Gemini Agent Platform* (tag `part-6`). To follow that article step by step, start from the tag `part-6-start`.
 
 ## Where to start
 
@@ -33,7 +33,7 @@ More parts are on the way.
 ## Get a tag
 
 ```bash
-git clone --branch part-6-start https://github.com/telchak/postmortem-scribe.git
+git clone --branch part-6 https://github.com/telchak/postmortem-scribe.git
 cd postmortem-scribe
 ```
 
@@ -52,6 +52,68 @@ agents-cli playground                     # chat with the agent locally
 ```
 
 The integration tests and the deployment need cloud access, as the articles explain.
+
+## Going further with Agent Identity
+
+The two recipes below need the name of your agent's identity. The deploy command prints it (`Agent Identity: principal://...`), but you can also build it, because it only contains numbers that you already have:
+
+```bash
+export PROJECT=my-project
+export PROJECT_NUMBER=$(gcloud projects describe $PROJECT --format='value(projectNumber)')
+export ORG_ID=$(gcloud projects get-ancestors $PROJECT --format='value(id,type)' | awk '$2=="organization"{print $1}')
+export ENGINE_ID=1234567890123456789    # the last part of the agent's name in deployment_metadata.json
+
+export AGENT="principal://agents.global.org-$ORG_ID.system.id.goog/resources/aiplatform/projects/$PROJECT_NUMBER/locations/europe-west1/reasoningEngines/$ENGINE_ID"
+```
+
+If your project does not belong to an organization, `ORG_ID` is empty: write `proj-$PROJECT_NUMBER` instead of `org-$ORG_ID`.
+
+### Move an agent that runs with a service account
+
+The agent keeps its ID and its address, but its identity changes, and the permissions of the service account do not follow. So give them to the new identity first. IAM accepts its name even before the move.
+
+1. Give `$AGENT` the roles that the service account has on your data: buckets, secrets, datasets. For a secret, for example:
+
+   ```bash
+   gcloud secrets add-iam-policy-binding my-secret --project=$PROJECT \
+       --member="$AGENT" --role="roles/secretmanager.secretAccessor"
+   ```
+
+2. Deploy again, with `--agent-identity`:
+
+   ```bash
+   agents-cli deploy --project $PROJECT --region europe-west1 --agent-identity
+   ```
+
+   If the deployment fails, the previous version keeps running, with its service account.
+
+3. Try the agent. To go back, deploy with `--no-agent-identity --service-account` and the email address of the service account.
+4. Once you are sure, take the roles back from the service account, then delete it.
+
+### HashiCorp Vault with an agent identity
+
+In part 5, the agent logs in to Vault with a proof that Google signs for its service account. The same code (`app/vault_client.py`, in the tag `part-5`) works with an agent identity. Vault must only expect another signature and another name, so run these two commands of part 5 again, with these values:
+
+```bash
+export ISSUER="https://sts.googleapis.com/v1/organizations/$ORG_ID/locations/global/workloadIdentityPools/agents.global.org-$ORG_ID.system.id.goog"
+
+vault write auth/agents/config \
+    oidc_discovery_url=$ISSUER \
+    bound_issuer=$ISSUER
+
+vault write auth/agents/role/postmortem-scribe - <<EOF
+{
+  "role_type": "jwt",
+  "user_claim": "sub",
+  "bound_claims": {"sub": "${AGENT/principal:/spiffe:}"},
+  "bound_audiences": ["$VAULT_ADDR"],
+  "token_policies": ["postmortem-scribe"],
+  "token_ttl": "1h"
+}
+EOF
+```
+
+The name is the one of the agent's identity, with `spiffe:` instead of `principal:`. From then on, the service account can no longer log in there.
 
 ## What is not in this repository
 

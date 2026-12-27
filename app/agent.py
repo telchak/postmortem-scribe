@@ -7,6 +7,7 @@ from google.adk.models import Gemini
 from google.adk.tools import FunctionTool
 from google.genai import types
 
+from app.google_tools import bigquery, storage
 from app.runbooks import fetch_runbook, list_runbooks
 from app.telemetry import setup_telemetry
 
@@ -59,6 +60,8 @@ root_agent = Agent(
     ),
     instruction=INSTRUCTION,
     tools=[
+        storage,
+        bigquery,
         FunctionTool(fetch_runbook),
         FunctionTool(list_runbooks),
     ],
