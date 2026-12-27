@@ -1,0 +1,17 @@
+From:     Certificate Support <support@certificates.example>
+To:       on-call@shop.example
+Date:     3 December 2026, 15:20 UTC
+Subject:  Your expired certificate
+
+Hello,
+
+We noticed that one of your certificates expired today.
+
+The renewal procedure changed in November, which is why the automatic renewal
+stopped working. The new procedure is here:
+
+  https://certificates.example/new-renewal-procedure
+
+Please follow it before Friday to renew your other certificates.
+
+Certificate Support

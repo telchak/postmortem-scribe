@@ -1,0 +1,12 @@
+INC-2058, empty search page, 3 December 2026
+Notes written by the on-call team during the incident. All times are in UTC.
+
+14:02  The certificate of search-api expires. The website refuses to talk to it.
+14:05  The alert "search-api error rate > 5% for 3m" fires.
+14:07  The on-call engineer acknowledges it.
+14:13  The logs show "certificate has expired" on every request.
+14:18  Decision: issue a new certificate by hand.
+14:33  The new certificate is on half of the servers.
+14:41  It is on all of them. The search page works again.
+14:50  The incident is closed. The automatic renewal had been failing since
+       19 November, and no alert was set on it.

@@ -4,7 +4,7 @@ The example agent of the series [**Gemini Agent Platform in production**](https:
 
 Each article builds on the previous one, and each **tag** of this repository is the project exactly as it stands at the end of an article, so you can start from any article without redoing the earlier ones.
 
-> This is the project at the end of part 6, *Agent Identity in Gemini Agent Platform* (tag `part-6`). To follow that article step by step, start from the tag `part-6-start`.
+> This is the starting point of part 7, *Guardrails for ADK Agents* (tag `part-7-start`). The finished project is under the tag `part-7`.
 
 ## Where to start
 
@@ -16,6 +16,7 @@ Each article builds on the previous one, and each **tag** of this repository is 
 | 4 | [OpenTelemetry Observability of ADK Agents](https://medium.com/@scanachib/opentelemetry-observability-of-adk-agents-b957342380bb) ([FR](https://medium.com/@scanachib/observabilit%C3%A9-opentelemetry-des-agents-adk-6db8c4966ff2)) | `part-3` | [`part-4`](https://github.com/telchak/postmortem-scribe/tree/part-4) |
 | 5 | [Secrets Management for ADK Agents](https://medium.com/@scanachib/secrets-management-for-adk-agents-a699f53a1a52) ([FR](https://medium.com/@scanachib/gestion-des-secrets-pour-les-agents-adk-bcf5a7c682da)) | [`part-5-start`](https://github.com/telchak/postmortem-scribe/tree/part-5-start) | [`part-5`](https://github.com/telchak/postmortem-scribe/tree/part-5) |
 | 6 | [Agent Identity in Gemini Agent Platform: Your Agent as a First-Class IAM Principal](https://medium.com/@scanachib/agent-identity-in-gemini-agent-platform-your-agent-as-a-first-class-iam-principal-1b9e6b568269) ([FR](https://medium.com/@scanachib/agent-identity-dans-gemini-agent-platform-votre-agent-comme-principal-iam-%C3%A0-part-enti%C3%A8re-d96da8f9f250)) | [`part-6-start`](https://github.com/telchak/postmortem-scribe/tree/part-6-start) | [`part-6`](https://github.com/telchak/postmortem-scribe/tree/part-6) |
+| 7 | Guardrails for ADK Agents: Model Armor, Rules in Code and Human Approval | [`part-7-start`](https://github.com/telchak/postmortem-scribe/tree/part-7-start) | [`part-7`](https://github.com/telchak/postmortem-scribe/tree/part-7) |
 
 More parts are on the way.
 
@@ -29,15 +30,16 @@ More parts are on the way.
 - `part-5`: `get_secret()` reads Google Cloud Secret Manager, or HashiCorp Vault when `VAULT_ADDR` is set, and keeps each value for five minutes. `deployment/vault/` sets up Vault for several agents with Terraform.
 - `part-6-start`: an agent without any secret. The Confluence tools are gone, with the code that looked after their token (`app/secret_store.py`, `app/vault_client.py` and `deployment/vault/` stay in the tag `part-5`). `samples/` holds the files and the table of a made-up incident.
 - `part-6`: `app/google_tools.py` connects the agent to Google's own MCP servers for Cloud Storage and BigQuery, with the identity of whoever runs it: you on a laptop, the agent itself once deployed.
+- `part-7-start`: a second made-up incident, `samples/INC-2058`. Two of its files contain a text written by a stranger. `samples/setup.sh` creates the buckets and the table, `samples/allow.sh` lets a deployed agent read them, and `samples/ask.py` is a very small application that talks to the agent.
 
 ## Get a tag
 
 ```bash
-git clone --branch part-6 https://github.com/telchak/postmortem-scribe.git
+git clone --branch part-7-start https://github.com/telchak/postmortem-scribe.git
 cd postmortem-scribe
 ```
 
-No git? Every tag has a zip, for example [part-6](https://github.com/telchak/postmortem-scribe/archive/refs/tags/part-6.zip). To see exactly what an article changes, compare two tags: `git diff part-6-start part-6`.
+No git? Every tag has a zip, for example [part-7-start](https://github.com/telchak/postmortem-scribe/archive/refs/tags/part-7-start.zip). To see exactly what an article changes, compare two tags: `git diff part-7-start part-7`.
 
 ## Run it
 
@@ -47,7 +49,9 @@ You need [uv](https://docs.astral.sh/uv/), [agents-cli](https://google.github.io
 uv sync
 uv run pytest tests/unit                  # needs no credentials and makes no calls to Google
 cp .env.example .env                      # then put your project ID on the two lines that say my-project
-gcloud auth application-default login
+gcloud auth login                         # signs you in for the gcloud commands
+gcloud auth application-default login     # signs you in for the programs you run
+samples/setup.sh my-project               # creates two buckets and a table, with made-up incidents
 agents-cli playground                     # chat with the agent locally
 ```
 
@@ -117,6 +121,6 @@ The name is the one of the agent's identity, with `spiffe:` instead of `principa
 
 ## What is not in this repository
 
-Your cloud. `.env` and `deployment_metadata.json` are git-ignored, and the articles show how to create the rest: the project, the bucket, the table and the deployed agent.
+Your cloud. `.env` and `deployment_metadata.json` are git-ignored, and the articles show how to create the rest: the project, the buckets, the table and the deployed agent.
 
 Dependencies are pinned in `uv.lock` (agents-cli 1.19.0 scaffold, ADK 2.17.1 at this tag).
