@@ -4,7 +4,11 @@ import pytest
 
 from app import google_tools
 
-TOOLSETS = [google_tools.storage, google_tools.bigquery]
+TOOLSETS = [
+    google_tools.storage,
+    google_tools.storage_write,
+    google_tools.bigquery,
+]
 
 
 class FakeCredentials:
@@ -46,12 +50,12 @@ def test_an_expired_pass_is_renewed(sign_in):
 
 
 @pytest.mark.parametrize("toolset", TOOLSETS)
-def test_both_servers_see_our_own_identity(toolset, sign_in):
+def test_every_server_sees_our_own_identity(toolset, sign_in):
     sign_in(FakeCredentials(valid=True))
     assert toolset._header_provider(None) == {"Authorization": "Bearer first-pass"}
 
 
-def test_the_agent_can_only_read():
+def test_these_tools_can_only_read():
     assert google_tools.storage.tool_filter == ["list_objects", "read_object"]
     assert google_tools.bigquery.tool_filter == ["execute_sql_readonly"]
 

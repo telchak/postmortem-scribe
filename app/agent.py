@@ -7,7 +7,8 @@ from google.adk.models import Gemini
 from google.adk.tools import FunctionTool
 from google.genai import types
 
-from app.google_tools import bigquery, storage
+from app.google_tools import bigquery, storage, storage_write
+from app.guardrails import only_our_links, scanner
 from app.runbooks import fetch_runbook, list_runbooks
 from app.telemetry import setup_telemetry
 
@@ -61,12 +62,13 @@ root_agent = Agent(
     instruction=INSTRUCTION,
     tools=[
         storage,
+        storage_write,
         bigquery,
         FunctionTool(fetch_runbook),
         FunctionTool(list_runbooks),
     ],
-    before_tool_callback=cap_tool_calls(max_calls=20),
+    before_tool_callback=[cap_tool_calls(max_calls=20), only_our_links],
     on_tool_error_callback=tool_error_to_response,
 )
 
-app = App(root_agent=root_agent, name="app")
+app = App(root_agent=root_agent, name="app", plugins=[scanner])

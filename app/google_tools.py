@@ -33,6 +33,16 @@ storage = McpToolset(
     tool_name_prefix="storage",
 )
 
+storage_write = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url="https://storage.mtls.googleapis.com/storage/mcp", timeout=30
+    ),
+    header_provider=_show_pass,
+    tool_filter=["write_text"],  # saving a text, nothing else
+    tool_name_prefix="storage",
+    require_confirmation=True,  # a person says yes first
+)
+
 bigquery = McpToolset(
     connection_params=StreamableHTTPConnectionParams(
         url="https://bigquery.mtls.googleapis.com/mcp", timeout=30

@@ -4,7 +4,7 @@ The example agent of the series [**Gemini Agent Platform in production**](https:
 
 Each article builds on the previous one, and each **tag** of this repository is the project exactly as it stands at the end of an article, so you can start from any article without redoing the earlier ones.
 
-> This is the starting point of part 7, *Guardrails for ADK Agents* (tag `part-7-start`). The finished project is under the tag `part-7`.
+> This is the project at the end of part 7, *Guardrails for ADK Agents* (tag `part-7`). To follow that article step by step, start from the tag `part-7-start`.
 
 ## Where to start
 
@@ -31,15 +31,16 @@ More parts are on the way.
 - `part-6-start`: an agent without any secret. The Confluence tools are gone, with the code that looked after their token (`app/secret_store.py`, `app/vault_client.py` and `deployment/vault/` stay in the tag `part-5`). `samples/` holds the files and the table of a made-up incident.
 - `part-6`: `app/google_tools.py` connects the agent to Google's own MCP servers for Cloud Storage and BigQuery, with the identity of whoever runs it: you on a laptop, the agent itself once deployed.
 - `part-7-start`: a second made-up incident, `samples/INC-2058`. Two of its files contain a text written by a stranger. `samples/setup.sh` creates the buckets and the table, `samples/allow.sh` lets a deployed agent read them, and `samples/ask.py` is a very small application that talks to the agent.
+- `part-7`: the guardrails. Model Armor checks what the tools bring back, and a rule refuses to save a text that links to an unknown site (`app/guardrails.py`). The agent can now save the postmortem in a bucket, once a person has said yes.
 
 ## Get a tag
 
 ```bash
-git clone --branch part-7-start https://github.com/telchak/postmortem-scribe.git
+git clone --branch part-7 https://github.com/telchak/postmortem-scribe.git
 cd postmortem-scribe
 ```
 
-No git? Every tag has a zip, for example [part-7-start](https://github.com/telchak/postmortem-scribe/archive/refs/tags/part-7-start.zip). To see exactly what an article changes, compare two tags: `git diff part-7-start part-7`.
+No git? Every tag has a zip, for example [part-7](https://github.com/telchak/postmortem-scribe/archive/refs/tags/part-7.zip). To see exactly what an article changes, compare two tags: `git diff part-7-start part-7`.
 
 ## Run it
 
@@ -48,10 +49,22 @@ You need [uv](https://docs.astral.sh/uv/), [agents-cli](https://google.github.io
 ```bash
 uv sync
 uv run pytest tests/unit                  # needs no credentials and makes no calls to Google
-cp .env.example .env                      # then put your project ID on the two lines that say my-project
+cp .env.example .env                      # then put your project ID on the three lines that say my-project
 gcloud auth login                         # signs you in for the gcloud commands
 gcloud auth application-default login     # signs you in for the programs you run
 samples/setup.sh my-project               # creates two buckets and a table, with made-up incidents
+```
+
+The agent does not start without its scanner, a Model Armor template. Create it, then start the agent:
+
+```bash
+export CLOUDSDK_API_ENDPOINT_OVERRIDES_MODELARMOR=https://modelarmor.europe-west1.rep.googleapis.com/
+
+gcloud model-armor templates create postmortem-scribe --project=my-project --location=europe-west1 \
+    --pi-and-jailbreak-filter-settings-enforcement=enabled \
+    --pi-and-jailbreak-filter-settings-confidence-level=medium-and-above \
+    --malicious-uri-filter-settings-enforcement=enabled
+
 agents-cli playground                     # chat with the agent locally
 ```
 
