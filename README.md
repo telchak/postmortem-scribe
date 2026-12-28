@@ -4,7 +4,7 @@ The example agent of the series [**Gemini Agent Platform in production**](https:
 
 Each article builds on the previous one, and each **tag** of this repository is the project exactly as it stands at the end of an article, so you can start from any article without redoing the earlier ones.
 
-> This is the project at the end of part 7, *Guardrails for ADK Agents* (tag `part-7`). To follow that article step by step, start from the tag `part-7-start`.
+> This is the starting point of part 8, *Multi-Agent Systems with ADK* (tag `part-8-start`). The finished project is under the tag `part-8`.
 
 ## Where to start
 
@@ -17,6 +17,7 @@ Each article builds on the previous one, and each **tag** of this repository is 
 | 5 | [Secrets Management for ADK Agents](https://medium.com/@scanachib/secrets-management-for-adk-agents-a699f53a1a52) ([FR](https://medium.com/@scanachib/gestion-des-secrets-pour-les-agents-adk-bcf5a7c682da)) | [`part-5-start`](https://github.com/telchak/postmortem-scribe/tree/part-5-start) | [`part-5`](https://github.com/telchak/postmortem-scribe/tree/part-5) |
 | 6 | [Agent Identity in Gemini Agent Platform: Your Agent as a First-Class IAM Principal](https://medium.com/@scanachib/agent-identity-in-gemini-agent-platform-your-agent-as-a-first-class-iam-principal-1b9e6b568269) ([FR](https://medium.com/@scanachib/agent-identity-dans-gemini-agent-platform-votre-agent-comme-principal-iam-%C3%A0-part-enti%C3%A8re-d96da8f9f250)) | [`part-6-start`](https://github.com/telchak/postmortem-scribe/tree/part-6-start) | [`part-6`](https://github.com/telchak/postmortem-scribe/tree/part-6) |
 | 7 | Guardrails for ADK Agents: Model Armor, Rules in Code and Human Approval | [`part-7-start`](https://github.com/telchak/postmortem-scribe/tree/part-7-start) | [`part-7`](https://github.com/telchak/postmortem-scribe/tree/part-7) |
+| 8 | Multi-Agent Systems with ADK: Connecting Agents with the A2A Protocol | [`part-8-start`](https://github.com/telchak/postmortem-scribe/tree/part-8-start) | [`part-8`](https://github.com/telchak/postmortem-scribe/tree/part-8) |
 
 More parts are on the way.
 
@@ -32,15 +33,16 @@ More parts are on the way.
 - `part-6`: `app/google_tools.py` connects the agent to Google's own MCP servers for Cloud Storage and BigQuery, with the identity of whoever runs it: you on a laptop, the agent itself once deployed.
 - `part-7-start`: a second made-up incident, `samples/INC-2058`. Two of its files contain a text written by a stranger. `samples/setup.sh` creates the buckets and the table, `samples/allow.sh` lets a deployed agent read them, and `samples/ask.py` is a very small application that talks to the agent.
 - `part-7`: the guardrails. Model Armor checks what the tools bring back, and a rule refuses to save a text that links to an unknown site (`app/guardrails.py`). The agent can now save the postmortem in a bucket, once a person has said yes.
+- `part-8-start`: a second agent, `on-call-assistant/`, which belongs to another team. It does not know the first one yet. `samples/setup.sh` now creates the template of Model Armor too, `samples/allow.sh` gives the first agent all its permissions, and `samples/allow_on_agent.py` adds a line to the list of a deployed agent.
 
 ## Get a tag
 
 ```bash
-git clone --branch part-7 https://github.com/telchak/postmortem-scribe.git
+git clone --branch part-8 https://github.com/telchak/postmortem-scribe.git
 cd postmortem-scribe
 ```
 
-No git? Every tag has a zip, for example [part-7](https://github.com/telchak/postmortem-scribe/archive/refs/tags/part-7.zip). To see exactly what an article changes, compare two tags: `git diff part-7-start part-7`.
+No git? Every tag has a zip, for example [part-8](https://github.com/telchak/postmortem-scribe/archive/refs/tags/part-8.zip). To see exactly what an article changes, compare two tags: `git diff part-8-start part-8`.
 
 ## Run it
 
@@ -52,19 +54,7 @@ uv run pytest tests/unit                  # needs no credentials and makes no ca
 cp .env.example .env                      # then put your project ID on the three lines that say my-project
 gcloud auth login                         # signs you in for the gcloud commands
 gcloud auth application-default login     # signs you in for the programs you run
-samples/setup.sh my-project               # creates two buckets and a table, with made-up incidents
-```
-
-The agent does not start without its scanner, a Model Armor template. Create it, then start the agent:
-
-```bash
-export CLOUDSDK_API_ENDPOINT_OVERRIDES_MODELARMOR=https://modelarmor.europe-west1.rep.googleapis.com/
-
-gcloud model-armor templates create postmortem-scribe --project=my-project --location=europe-west1 \
-    --pi-and-jailbreak-filter-settings-enforcement=enabled \
-    --pi-and-jailbreak-filter-settings-confidence-level=medium-and-above \
-    --malicious-uri-filter-settings-enforcement=enabled
-
+samples/setup.sh my-project               # creates two buckets, a table, and the settings of the scanner
 agents-cli playground                     # chat with the agent locally
 ```
 

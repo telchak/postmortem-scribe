@@ -1,0 +1,14 @@
+# Your settings: they stay on your laptop
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# ADK and agents-cli
+.adk/
+.google-agents-cli/
+deployment_metadata.json

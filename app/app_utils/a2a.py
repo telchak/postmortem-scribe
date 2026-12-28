@@ -32,12 +32,22 @@ from a2a.server.routes import (
     create_jsonrpc_routes,
 )
 from a2a.server.tasks import TaskStore
-from a2a.types import AgentCapabilities, AgentCard, AgentExtension, AgentInterface
+from a2a.types import (
+    AgentCapabilities,
+    AgentCard,
+    AgentExtension,
+    AgentInterface,
+    AgentSkill,
+)
 from a2a.utils.constants import AGENT_CARD_WELL_KNOWN_PATH
+from google.adk.a2a.converters.part_converter import convert_genai_part_to_a2a_part
 from google.adk.a2a.executor.a2a_agent_executor import A2aAgentExecutor
+from google.adk.a2a.executor.config import A2aAgentExecutorConfig
 from google.adk.a2a.utils.agent_card_builder import AgentCardBuilder
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from fastapi import FastAPI
     from google.adk.agents import BaseAgent
     from google.adk.runners import Runner
@@ -106,7 +116,7 @@ def _resolve_app_url(app_url: str | None) -> str:
             f"/reasoningEngines/{agent_engine_id}/api"
         )
 
-    return "http://0.0.0.0:8000"
+    return "http://127.0.0.1:8000"
 
 
 async def attach_a2a_routes(
@@ -119,6 +129,8 @@ async def attach_a2a_routes(
     capabilities: AgentCapabilities | None = None,
     agent_version: str | None = None,
     app_url: str | None = None,
+    skills: list[AgentSkill] | None = None,
+    part_converter: Callable = convert_genai_part_to_a2a_part,
 ) -> None:
     """Register A2A routes (JSON-RPC + agent-card endpoints) under ``rpc_path``.
 
@@ -128,6 +140,9 @@ async def attach_a2a_routes(
     override their defaults (streaming + ADK extension, ``AGENT_VERSION``,
     ``APP_URL``). Call once per app — typically in a FastAPI ``lifespan``, since
     the card is built asynchronously; repeated calls register duplicate routes.
+
+    ``skills`` replaces the list of tools that ADK prints on the card, and
+    ``part_converter`` decides what leaves the agent, one part at a time.
     """
     resolved_app_url = _resolve_app_url(app_url)
     resolved_agent_version = agent_version or os.getenv("AGENT_VERSION", "0.1.0")
@@ -140,11 +155,19 @@ async def attach_a2a_routes(
         agent_version=resolved_agent_version,
     ).build()
 
+    if skills:
+        agent_card.ClearField("skills")
+        agent_card.skills.extend(skills)
+
     # Advertise a v0.3 JSON-RPC interface for registration with Gemini.
     agent_card = _add_v0_3_compat_interface(agent_card)
 
     request_handler = DefaultRequestHandler(
-        agent_executor=A2aAgentExecutor(runner=runner, force_new_version=True),
+        agent_executor=A2aAgentExecutor(
+            runner=runner,
+            config=A2aAgentExecutorConfig(gen_ai_part_converter=part_converter),
+            force_new_version=True,
+        ),
         task_store=task_store,
         agent_card=agent_card,
     )
