@@ -52,6 +52,7 @@ def tool_error_to_response(*, tool, args, tool_context, error):
 
 root_agent = Agent(
     name="postmortem_scribe",
+    description="Knows the past incidents of the shop, and drafts their postmortems.",
     model=Gemini(
         model="gemini-4-hydrogen",
         retry_options=types.HttpRetryOptions(attempts=3),

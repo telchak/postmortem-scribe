@@ -4,7 +4,7 @@ The example agent of the series [**Gemini Agent Platform in production**](https:
 
 Each article builds on the previous one, and each **tag** of this repository is the project exactly as it stands at the end of an article, so you can start from any article without redoing the earlier ones.
 
-> This is the starting point of part 8, *Multi-Agent Systems with ADK* (tag `part-8-start`). The finished project is under the tag `part-8`.
+> This is the project at the end of part 8, *Multi-Agent Systems with ADK* (tag `part-8`). To follow the article from its beginning, take the tag `part-8-start`.
 
 ## Where to start
 
@@ -34,6 +34,7 @@ More parts are on the way.
 - `part-7-start`: a second made-up incident, `samples/INC-2058`. Two of its files contain a text written by a stranger. `samples/setup.sh` creates the buckets and the table, `samples/allow.sh` lets a deployed agent read them, and `samples/ask.py` is a very small application that talks to the agent.
 - `part-7`: the guardrails. Model Armor checks what the tools bring back, and a rule refuses to save a text that links to an unknown site (`app/guardrails.py`). The agent can now save the postmortem in a bucket, once a person has said yes.
 - `part-8-start`: a second agent, `on-call-assistant/`, which belongs to another team. It does not know the first one yet. `samples/setup.sh` now creates the template of Model Armor too, `samples/allow.sh` gives the first agent all its permissions, and `samples/allow_on_agent.py` adds a line to the list of a deployed agent.
+- `part-8`: the two agents work together. `app/for_others.py` decides what ours offers to other agents, and what leaves it. `on-call-assistant/app/colleagues.py` lets the assistant ask, and shows who it is.
 
 ## Get a tag
 

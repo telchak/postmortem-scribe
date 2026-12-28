@@ -41,8 +41,8 @@ AGENT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    from app.agent import app as adk_app
-    from app.agent import root_agent
+    from app.for_others import SKILLS, answer_only
+    from app.for_others import app_for_others as adk_app
 
     runner = Runner(
         app=adk_app,
@@ -54,10 +54,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.agent_app_name = adk_app.name
     await attach_a2a_routes(
         app,
-        agent=root_agent,
+        agent=adk_app.root_agent,
         runner=runner,
         task_store=InMemoryTaskStore(),
         rpc_path=f"/a2a/{adk_app.name}",
+        skills=SKILLS,
+        part_converter=answer_only,
     )
     yield
 

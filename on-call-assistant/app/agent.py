@@ -5,6 +5,8 @@ from google.adk.apps import App
 from google.adk.models import Gemini
 from google.genai import types
 
+from app.colleagues import ask_postmortem_scribe
+
 # Who looks after each service. In real life, this comes from your on-call tool.
 ON_CALL = {
     "checkout-api": "the payments team, in the channel #payments-on-call",
@@ -31,7 +33,7 @@ root_agent = Agent(
         "You help the person who is on call. This person is in a hurry: answer in "
         "a few short sentences, with the names, the times and the figures you have."
     ),
-    tools=[who_is_on_call],
+    tools=[who_is_on_call, ask_postmortem_scribe],
 )
 
 app = App(root_agent=root_agent, name="app")
